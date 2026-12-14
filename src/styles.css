@@ -159,3 +159,13 @@ main { flex: 999 1 560px; min-width: 0; padding: 28px 32px 48px; display: flex; 
   main { padding: 20px 16px 40px; }
 
 }
+
+/* fixed layout on wide screens: header, sidebar and page title stay put, only the content scrolls */
+@media (min-width: 901px) {
+  .app { height: 100vh; overflow: hidden; }
+  .header { flex: 0 0 auto; }
+  .body { flex: 1 1 auto; min-height: 0; flex-wrap: nowrap; }
+  .nav { overflow-y: auto; }
+  main { overflow-y: auto; padding-top: 0; }
+  .page-head { position: sticky; top: 0; z-index: 20; background: var(--bg); padding: 28px 0 14px; }
+}
