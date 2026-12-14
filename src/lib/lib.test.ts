@@ -4,6 +4,7 @@ import { buckets, inRange, perTool, sortByDate, total } from './aggregate';
 import { parseCsv } from './csv';
 import { addDays, parseSheetDate, presetRange } from './dates';
 import { buildReminders, occurrences } from './reminders';
+import { checkForm, findDuplicate, toPayload, type PaymentForm } from './payment';
 import { MODELS, modelsFor } from '../models';
 import { parseHash, toHash } from '../route';
 import { parseReminders, parseTransactions } from './sheet';
@@ -104,5 +105,26 @@ describe('models page', () => {
     const r = { kind: 'tool' as const, tool: 'Eleven Labs', view: 'models' as const };
     expect(parseHash(toHash(r))).toEqual(r);
     expect(parseHash('#/tool/Heygen')).toEqual({ kind: 'tool', tool: 'Heygen' });
+  });
+});
+
+describe('add payment', () => {
+  const form: PaymentForm = { tool: 'Envato', account: 'chatgpt@astrotalk.com', type: 'sub', plan: 'Monthly', currency: 'USD', amount: '33', date: '2026-12-05', note: '' };
+  it('checks the form and builds what the sheet script expects', () => {
+    expect(checkForm(form)).toBe('');
+    expect(checkForm({ ...form, amount: '0' })).not.toBe('');
+    expect(checkForm({ ...form, tool: ' ' })).not.toBe('');
+    expect(checkForm({ ...form, date: '' })).not.toBe('');
+    expect(toPayload(form)).toMatchObject({ type: 'Subscription', plan: 'Monthly', amount: 33 });
+    expect(toPayload({ ...form, type: 'topup' })).toMatchObject({ type: 'Top-up', plan: '' });
+  });
+  it('spots a payment already in the sheet', () => {
+    const t = txns.find(x => x.tool === 'Envato')!;
+    const same: PaymentForm = { ...form, tool: t.tool, account: t.account, currency: t.currency, amount: String(t.amount), date: t.date };
+    expect(findDuplicate(txns, same)).toBeDefined();
+    expect(findDuplicate(txns, { ...same, date: '2030-01-01' })).toBeUndefined();
+  });
+  it('opens the Add payment page from the link', () => {
+    expect(parseHash(toHash({ kind: 'add' }))).toEqual({ kind: 'add' });
   });
 });
