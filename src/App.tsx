@@ -6,6 +6,7 @@ import { inRange, perTool } from './lib/aggregate';
 import { modelsFor } from './models';
 import { useRoute } from './route';
 import { useDashboardData } from './useDashboardData';
+import { AddPaymentView } from './views/AddPaymentView';
 import { AllView } from './views/AllView';
 import { HomeView } from './views/HomeView';
 import { ModelsView } from './views/ModelsView';
@@ -23,7 +24,7 @@ export function App() {
   const toolExists = route.kind !== 'tool' || data.tools.includes(route.tool);
   const toolModels = route.kind === 'tool' ? modelsFor(route.tool) : [];
   const showModels = route.kind === 'tool' && route.view === 'models' && toolModels.length > 0;
-  const title = route.kind === 'home' ? 'Home' : route.kind === 'all' ? 'All Transactions' : route.tool;
+  const title = route.kind === 'home' ? 'Home' : route.kind === 'all' ? 'All Transactions' : route.kind === 'add' ? 'Add payment' : route.tool;
 
   return (
     <div className="app">
@@ -52,11 +53,12 @@ export function App() {
                     </div>
                   )}
                 </div>
-                {!showModels && <RangePicker range={range} onApply={setRange} txnDays={txnDays} firstDate={data.firstDate} lastDate={data.lastDate} today={data.today} />}
+                {!showModels && route.kind !== 'add' && <RangePicker range={range} onApply={setRange} txnDays={txnDays} firstDate={data.firstDate} lastDate={data.lastDate} today={data.today} />}
               </div>
-              {rows.length === 0 && !showModels && <div className="notice">No transactions in the dates picked. Pick another range, or choose Maximum to see everything.</div>}
+              {rows.length === 0 && !showModels && route.kind !== 'add' && <div className="notice">No transactions in the dates picked. Pick another range, or choose Maximum to see everything.</div>}
               {route.kind === 'home' && <HomeView all={data.txns} rows={rows} tools={data.tools} range={range} today={data.today} openTool={tool => go({ kind: 'tool', tool })} />}
               {route.kind === 'all' && <AllView rows={rows} />}
+              {route.kind === 'add' && <AddPaymentView txns={data.txns} tools={data.tools} reload={data.reload} />}
               {route.kind === 'tool' && toolExists && showModels && <ModelsView key={route.tool} groups={toolModels} />}
               {route.kind === 'tool' && toolExists && !showModels && (
                 <ToolView key={route.tool} tool={route.tool} all={data.txns} rows={rows} range={range} today={data.today} rules={data.rules} />

@@ -27,6 +27,10 @@ export function Sidebar({ route, tools, go }: Props) {
         {icon(['M8 6h13', 'M8 12h13', 'M8 18h13', 'M3 6h.01', 'M3 12h.01', 'M3 18h.01'])}
         All Transactions
       </button>
+      <button className={`top ${route.kind === 'add' ? 'on' : ''}`} onClick={() => go({ kind: 'add' })}>
+        {icon(['M12 5v14', 'M5 12h14'])}
+        Add payment
+      </button>
       <div className="label">Tools</div>
       {tools.map(t => (
         <button key={t.tool} className={`tool ${route.kind === 'tool' && route.tool === t.tool ? 'on' : ''}`} onClick={() => go({ kind: 'tool', tool: t.tool })}>
