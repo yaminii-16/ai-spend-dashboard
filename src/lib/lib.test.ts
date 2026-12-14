@@ -4,6 +4,8 @@ import { buckets, inRange, perTool, sortByDate, total } from './aggregate';
 import { parseCsv } from './csv';
 import { addDays, parseSheetDate, presetRange } from './dates';
 import { buildReminders, occurrences } from './reminders';
+import { MODELS, modelsFor } from '../models';
+import { parseHash, toHash } from '../route';
 import { parseReminders, parseTransactions } from './sheet';
 
 const txns = parseTransactions(readFileSync('fixtures/all-transactions.csv', 'utf8'));
@@ -84,5 +86,23 @@ describe('reminders', () => {
     expect(r.recent.map(i => i.rule.tool + ':' + i.logged)).toEqual(['Heygen:false', 'Magnific Premium:false', 'Lumina Bytedance:true']);
     expect(r.upcoming.map(i => i.rule.tool)).toEqual(['OpenArt', 'Suno AI']);
     expect(r.badge).toBe(2);
+  });
+});
+
+describe('models page', () => {
+  it('only lists tools that exist in the sheet, with no empty or repeated names', () => {
+    for (const [tool, groups] of Object.entries(MODELS)) {
+      expect(tools).toContain(tool);
+      for (const g of groups) {
+        expect(g.names.length).toBeGreaterThan(0);
+        expect(new Set(g.names).size).toBe(g.names.length);
+      }
+    }
+    expect(modelsFor('Kling')).toEqual([]);
+  });
+  it('opens the Models page from the link', () => {
+    const r = { kind: 'tool' as const, tool: 'Eleven Labs', view: 'models' as const };
+    expect(parseHash(toHash(r))).toEqual(r);
+    expect(parseHash('#/tool/Heygen')).toEqual({ kind: 'tool', tool: 'Heygen' });
   });
 });
