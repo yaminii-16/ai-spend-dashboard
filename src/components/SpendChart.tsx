@@ -41,8 +41,8 @@ export function SpendChart({ title, data, daily, show }: Props) {
       <div className="chart">
         {data.map(b => (
           <div className="bar" key={b.key} title={`${daily ? dayLabel(b.key) : monthLong(b.key)}: subscriptions ${rs(b.sub)}, top-ups ${rs(b.topup)}`}>
-            <div className="t" style={{ height: show === 'sub' ? 0 : h(b.topup) }} />
-            <div className="s" style={{ height: show === 'topup' ? 0 : h(b.sub) }} />
+            <div className="bar-topup" style={{ height: show === 'sub' ? 0 : h(b.topup) }} />
+            <div className="bar-sub" style={{ height: show === 'topup' ? 0 : h(b.sub) }} />
           </div>
         ))}
       </div>
