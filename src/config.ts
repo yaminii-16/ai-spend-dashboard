@@ -10,4 +10,4 @@ export const FX_URL = 'https://api.frankfurter.dev/v1/latest?base=USD&symbols=IN
 export const ACCENT = '#facc15';
 
 // Link of the Apps Script web app that adds a payment to the sheet (see apps-script/Code.gs). Leave empty until it is set up.
-export const ADD_PAYMENT_URL = '';
+export const ADD_PAYMENT_URL = 'https://script.google.com/macros/s/AKfycbx1TGS117tMk66Rzo1d5Gxy7NfdK6u_Wcf0JR8MwB9Voo8gzACm8dNQdbKojLFOOV1I/exec';
